@@ -1,13 +1,34 @@
-"""CLI script for the three_r_package_demo package. This will be called on the command line"""
+"""CLI script for the three_r_package_demo package."""
 
 import click
 
-from three_r_package_demo.three_r_package_demo import hello_world
+from three_r_package_demo.three_r_package_demo import (
+    hello_world,
+    calculate_mean,
+)
 
 
 @click.command()
-@click.option("--message", prompt="message", help="Type a message to say")
+@click.option("--message", help="Type a message to say")
+@click.option(
+    "--input",
+    "input_file",
+    type=click.Path(exists=True, dir_okay=False),
+    help="Path to input CSV file",
+)
 @click.version_option()
-def three_r_package_demo_cli(message):
-    """Example script. This function is referenced in setup.cfg"""
-    click.echo(hello_world(message))
+def three_r_package_demo_cli(message, input_file):
+    """Example command-line tool."""
+
+    if input_file:
+        results = calculate_mean(input_file)
+
+        for device, mean in sorted(results.items()):
+            click.echo(f"{device}\t{mean:.2f}")
+
+    elif message is not None:
+        click.echo(hello_world(message))
+
+    else:
+        message = click.prompt("message")
+        click.echo(hello_world(message))
