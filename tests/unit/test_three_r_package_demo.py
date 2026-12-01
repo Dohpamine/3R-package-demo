@@ -1,6 +1,6 @@
 import pytest
 
-from 3R-package-demo.3R-package-demo import hello_world
+from three_r_package_demo.three_r_package_demo import hello_world
 
 
 @pytest.mark.parametrize(
