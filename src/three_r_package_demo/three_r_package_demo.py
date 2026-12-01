@@ -18,7 +18,7 @@ def calculate_mean(input_file):
     """Calculate mean daily count for each device."""
     devices = {}
 
-    with open(input_file, newline="") as f:
+    with open(input_file, newline="", encoding="utf-8") as f:
         reader = csv.DictReader(f)
 
         for row in reader:
