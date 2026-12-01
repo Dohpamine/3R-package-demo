@@ -3,8 +3,8 @@
 import click
 
 from three_r_package_demo.three_r_package_demo import (
-    hello_world,
     calculate_mean,
+    hello_world,
 )
 
 

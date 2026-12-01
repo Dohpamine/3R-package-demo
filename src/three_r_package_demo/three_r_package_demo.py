@@ -27,7 +27,4 @@ def calculate_mean(input_file):
 
             devices.setdefault(device, []).append(count)
 
-    return {
-        device: sum(values) / len(values)
-        for device, values in devices.items()
-    }
+    return {device: sum(values) / len(values) for device, values in devices.items()}
