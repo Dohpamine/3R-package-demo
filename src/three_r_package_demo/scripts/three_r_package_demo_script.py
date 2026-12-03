@@ -16,7 +16,7 @@ from three_r_package_demo.three_r_package_demo import (
     type=click.Path(exists=True, dir_okay=False),
     help="Path to input CSV file",
 )
-@click.version_option()
+@click.version_option(package_name="3R-package-demo")
 def three_r_package_demo_cli(message, input_file):
     """Example command-line tool."""
 
