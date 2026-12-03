@@ -1,4 +1,4 @@
-"""Example module for the demo package"""
+"""Example module for the demo package."""
 
 import csv
 
@@ -6,7 +6,7 @@ from .logger_config import logger
 
 
 def hello_world(message):
-    """Example function to say Hello world with a message"""
+    """Example function to say Hello world with a message."""
     logger.debug("This is DEBUG level log message")
     logger.info("This is INFO level log message")
     logger.warning("This is WARN level log message")
@@ -18,13 +18,30 @@ def calculate_mean(input_file):
     """Calculate mean daily count for each device."""
     devices = {}
 
-    with open(input_file, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
+    with open(input_file, newline="", encoding="utf-8") as csv_file:
+        reader = csv.DictReader(csv_file)
+
+        required_columns = {"device", "date", "daily_count"}
+        missing_columns = required_columns - set(reader.fieldnames or [])
+
+        if missing_columns:
+            raise ValueError(
+                f"Missing required columns: {', '.join(sorted(missing_columns))}"
+            )
 
         for row in reader:
             device = row["device"]
-            count = float(row["daily_count"])
+            date = row["date"]
 
-            devices.setdefault(device, []).append(count)
+            try:
+                count = float(row["daily_count"])
+            except (ValueError, TypeError) as exc:
+                raise ValueError(f"Invalid daily_count: {row['daily_count']}") from exc
 
-    return {device: sum(values) / len(values) for device, values in devices.items()}
+            daily_totals = devices.setdefault(device, {})
+            daily_totals[date] = daily_totals.get(date, 0) + count
+
+    return {
+        device: sum(daily_totals.values()) / len(daily_totals)
+        for device, daily_totals in devices.items()
+    }
