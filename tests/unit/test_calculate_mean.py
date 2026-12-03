@@ -55,3 +55,25 @@ def test_invalid_input(tmp_path, content):
 
     with pytest.raises(ValueError, match="daily_count"):
         calculate_mean(csv_file)
+
+
+def test_without_date(tmp_path):
+    """Test backward compatibility with CSV without date."""
+    csv_file = tmp_path / "counts.csv"
+
+    csv_file.write_text(
+        "device,daily_count\n"
+        "DEV-A,150\n"
+        "DEV-A,198\n"
+        "DEV-B,200\n"
+        "DEV-B,240\n"
+        "DEV-C,250\n"
+        "DEV-C,260\n",
+        encoding="utf-8",
+    )
+
+    assert calculate_mean(csv_file) == {
+        "DEV-A": pytest.approx(174.0),
+        "DEV-B": pytest.approx(220.0),
+        "DEV-C": pytest.approx(255.0),
+    }

@@ -21,17 +21,20 @@ def calculate_mean(input_file):
     with open(input_file, newline="", encoding="utf-8") as csv_file:
         reader = csv.DictReader(csv_file)
 
-        required_columns = {"device", "date", "daily_count"}
-        missing_columns = required_columns - set(reader.fieldnames or [])
+        columns = set(reader.fieldnames or [])
+        required_columns = {"device", "daily_count"}
+        missing_columns = required_columns - columns
 
         if missing_columns:
             raise ValueError(
                 f"Missing required columns: {', '.join(sorted(missing_columns))}"
             )
 
-        for row in reader:
+        has_date = "date" in columns
+
+        for row_number, row in enumerate(reader, start=1):
             device = row["device"]
-            date = row["date"]
+            day = row["date"] if has_date else row_number
 
             try:
                 count = float(row["daily_count"])
@@ -39,7 +42,7 @@ def calculate_mean(input_file):
                 raise ValueError(f"Invalid daily_count: {row['daily_count']}") from exc
 
             daily_totals = devices.setdefault(device, {})
-            daily_totals[date] = daily_totals.get(date, 0) + count
+            daily_totals[day] = daily_totals.get(day, 0) + count
 
     return {
         device: sum(daily_totals.values()) / len(daily_totals)
